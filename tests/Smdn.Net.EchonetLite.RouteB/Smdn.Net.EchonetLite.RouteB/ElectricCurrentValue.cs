@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: 2025 smdn <smdn@smdn.jp>
 // SPDX-License-Identifier: MIT
+using System.Collections.Generic;
+
 using NUnit.Framework;
 
 namespace Smdn.Net.EchonetLite.RouteB;
@@ -37,20 +39,21 @@ public class ElectricCurrentValueTests {
     Assert.That(value.IsValid, Is.EqualTo(expected));
   }
 
-  [TestCase(0x_0000, 0.0)]
-  [TestCase(0x_0001, 0.1)]
-  [TestCase(0x_7FFD, 3276.5)]
-  [TestCase(0x_8001, -3276.7)]
-  [TestCase(0x_FFFF, -0.1)]
-  [TestCase(0x_7FFE, 0.0)] // invalid
-  [TestCase(0x_7FFF, 0.0)] // invalid
-  [TestCase(0x_8000, 0.0)] // invalid
-  public void Amperes(int rawValue, decimal expected)
+  private static IEnumerable<TestCaseDataWithReturn<int, decimal>> YieldTestCaseData_Amperes()
   {
-    var value = new ElectricCurrentValue((short)rawValue);
-
-    Assert.That(value.Amperes, Is.EqualTo(expected));
+    yield return TestCaseData.Create(0x_0000).Returns(0.0m);
+    yield return TestCaseData.Create(0x_0001).Returns(0.1m);
+    yield return TestCaseData.Create(0x_7FFD).Returns(3276.5m);
+    yield return TestCaseData.Create(0x_8001).Returns(-3276.7m);
+    yield return TestCaseData.Create(0x_FFFF).Returns(-0.1m);
+    yield return TestCaseData.Create(0x_7FFE).Returns(0.0m); // invalid
+    yield return TestCaseData.Create(0x_7FFF).Returns(0.0m); // invalid
+    yield return TestCaseData.Create(0x_8000).Returns(0.0m); // invalid
   }
+
+  [TestCaseSource(nameof(YieldTestCaseData_Amperes))]
+  public decimal Amperes(int rawValue)
+    => new ElectricCurrentValue((short)rawValue).Amperes;
 
   [TestCase(0x_0000, "0.0 [A]")]
   [TestCase(0x_0001, "0.1 [A]")]
